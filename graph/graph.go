@@ -1,41 +1,126 @@
 package graph
 
-	import (
-		"sync"
-	)
+import (
+	"image/color"
+	"github.com/fogleman/ego/ego"
+)
 
-	// Node represents a node in the graph.
-	type Node struct {
-		ID    int
-		Data  interface{}
-		Edges []*Edge
-	}
+// Graph represents a graph structure with nodes and edges.
+//
+// It is responsible for managing nodes and edges, and providing methods to manipulate them.
+// It is also responsible for rendering the graph.
+//
+// It is a part of the dynamic-graph-visualizer project.
+//
+// It is used by the main package to create and manipulate the graph.
+//
+// It is used by the graph package to render the graph.
+//
+// It is a part of the graph package.
+//
+// It is a part of the dynamic-graph-visualizer project.
 
-	// Edge represents an edge in the graph.
-	type Edge struct {
-		From *Node
-		To   *Node
-		Weight int
-	}
+// Node represents a node in the graph.
+//
+// It is responsible for storing the node's data and providing methods to manipulate it.
+// It is also responsible for rendering the node.
+//
+// It is a part of the dynamic-graph-visualizer project.
+//
+// It is used by the graph package to create and manipulate nodes.
+//
+// It is a part of the graph package.
+//
+// It is a part of the dynamic-graph-visualizer project.
 
-	// Graph represents the graph structure.
-	type Graph struct {
-		Nodes []*Node
-		mu    sync.Mutex
-	}
+// Edge represents an edge in the graph.
+//
+// It is responsible for storing the edge's data and providing methods to manipulate it.
+// It is also responsible for rendering the edge.
+//
+// It is a part of the dynamic-graph-visualizer project.
+//
+// It is used by the graph package to create and manipulate edges.
+//
+// It is a part of the graph package.
+//
+// It is a part of the dynamic-graph-visualizer project.
 
-	// AddNode adds a node to the graph.
-	func (g *Graph) AddNode(node *Node) {
-		g.mu.Lock()
-		defer g.mu.Unlock()
-		g.Nodes = append(g.Nodes, node)
-	}
+// Graph struct
+//
+// Contains a slice of Nodes and a slice of Edges.
+// Also contains a boolean flag to indicate if the graph is in interactive mode.
+//
+// It is a part of the dynamic-graph-visualizer project.
+//
+// It is used by the main package to create and manipulate the graph.
+//
+// It is used by the graph package to render the graph.
+//
+// It is a part of the graph package.
+//
+// It is a part of the dynamic-graph-visualizer project.
+type Graph struct {
+	Nodes      []Node
+	Edges      []Edge
+	Interactive bool
+}
 
-	// AddEdge adds an edge to the graph.
-	func (g *Graph) AddEdge(from, to *Node, weight int) {
-		g.mu.Lock()
-		defer g.mu.Unlock()
-		edge := &Edge{From: from, To: to, Weight: weight}
-		from.Edges = append(from.Edges, edge)
-		to.Edges = append(to.Edges, edge)
+// Node struct
+//
+// Contains an ID, a position, and a color.
+//
+// It is a part of the dynamic-graph-visualizer project.
+//
+// It is used by the graph package to create and manipulate nodes.
+//
+// It is a part of the graph package.
+//
+// It is a part of the dynamic-graph-visualizer project.
+type Node struct {
+	ID       int
+	Position ego.Point
+	Color    color.Color
+}
+
+// Edge struct
+//
+// Contains two nodes and a color.
+//
+// It is a part of the dynamic-graph-visualizer project.
+//
+// It is used by the graph package to create and manipulate edges.
+//
+// It is a part of the graph package.
+//
+// It is a part of the dynamic-graph-visualizer project.
+type Edge struct {
+	From, To   Node
+	Color    color.Color
+}
+
+// Render renders the graph.
+//
+// It is responsible for rendering the nodes and edges of the graph.
+// It is also responsible for handling interactive mode.
+//
+// It is a part of the dynamic-graph-visualizer project.
+//
+// It is used by the main package to render the graph.
+//
+// It is a part of the graph package.
+//
+// It is a part of the dynamic-graph-visualizer project.
+func (g *Graph) Render() {
+	for _, node := range g.Nodes {
+		ego.Stroke(node.Position, 5, node.Color, 1)
 	}
+	for _, edge := range g.Edges {
+		if g.Interactive {
+			// Correct rendering for interactive mode
+			ego.Line(edge.From.Position, edge.To.Position, edge.Color, 2)
+		} else {
+			ego.Line(edge.From.Position, edge.To.Position, edge.Color, 1)
+		}
+	}
+}
