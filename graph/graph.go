@@ -1,126 +1,61 @@
 package graph
 
 import (
-	"image/color"
-	"github.com/fogleman/ego/ego"
+    "sync"
 )
 
-// Graph represents a graph structure with nodes and edges.
-//
-// It is responsible for managing nodes and edges, and providing methods to manipulate them.
-// It is also responsible for rendering the graph.
-//
-// It is a part of the dynamic-graph-visualizer project.
-//
-// It is used by the main package to create and manipulate the graph.
-//
-// It is used by the graph package to render the graph.
-//
-// It is a part of the graph package.
-//
-// It is a part of the dynamic-graph-visualizer project.
-
-// Node represents a node in the graph.
-//
-// It is responsible for storing the node's data and providing methods to manipulate it.
-// It is also responsible for rendering the node.
-//
-// It is a part of the dynamic-graph-visualizer project.
-//
-// It is used by the graph package to create and manipulate nodes.
-//
-// It is a part of the graph package.
-//
-// It is a part of the dynamic-graph-visualizer project.
-
-// Edge represents an edge in the graph.
-//
-// It is responsible for storing the edge's data and providing methods to manipulate it.
-// It is also responsible for rendering the edge.
-//
-// It is a part of the dynamic-graph-visualizer project.
-//
-// It is used by the graph package to create and manipulate edges.
-//
-// It is a part of the graph package.
-//
-// It is a part of the dynamic-graph-visualizer project.
-
-// Graph struct
-//
-// Contains a slice of Nodes and a slice of Edges.
-// Also contains a boolean flag to indicate if the graph is in interactive mode.
-//
-// It is a part of the dynamic-graph-visualizer project.
-//
-// It is used by the main package to create and manipulate the graph.
-//
-// It is used by the graph package to render the graph.
-//
-// It is a part of the graph package.
-//
-// It is a part of the dynamic-graph-visualizer project.
-type Graph struct {
-	Nodes      []Node
-	Edges      []Edge
-	Interactive bool
+// Node represents a node in the graph
+ type Node struct {
+    ID   int
+    Data interface{}
 }
 
-// Node struct
-//
-// Contains an ID, a position, and a color.
-//
-// It is a part of the dynamic-graph-visualizer project.
-//
-// It is used by the graph package to create and manipulate nodes.
-//
-// It is a part of the graph package.
-//
-// It is a part of the dynamic-graph-visualizer project.
-type Node struct {
-	ID       int
-	Position ego.Point
-	Color    color.Color
+// Edge represents an edge in the graph
+ type Edge struct {
+    From int
+    To   int
+    Weight int
 }
 
-// Edge struct
-//
-// Contains two nodes and a color.
-//
-// It is a part of the dynamic-graph-visualizer project.
-//
-// It is used by the graph package to create and manipulate edges.
-//
-// It is a part of the graph package.
-//
-// It is a part of the dynamic-graph-visualizer project.
-type Edge struct {
-	From, To   Node
-	Color    color.Color
+// Graph represents the graph structure
+ type Graph struct {
+    nodes  map[int]Node
+    edges  map[int][]Edge
+    mutex  sync.RWMutex
 }
 
-// Render renders the graph.
-//
-// It is responsible for rendering the nodes and edges of the graph.
-// It is also responsible for handling interactive mode.
-//
-// It is a part of the dynamic-graph-visualizer project.
-//
-// It is used by the main package to render the graph.
-//
-// It is a part of the graph package.
-//
-// It is a part of the dynamic-graph-visualizer project.
-func (g *Graph) Render() {
-	for _, node := range g.Nodes {
-		ego.Stroke(node.Position, 5, node.Color, 1)
-	}
-	for _, edge := range g.Edges {
-		if g.Interactive {
-			// Correct rendering for interactive mode
-			ego.Line(edge.From.Position, edge.To.Position, edge.Color, 2)
-		} else {
-			ego.Line(edge.From.Position, edge.To.Position, edge.Color, 1)
-		}
-	}
+// NewGraph creates a new graph
+ func NewGraph() *Graph {
+    return &Graph{
+        nodes: make(map[int]Node),
+        edges: make(map[int][]Edge),
+    }
+}
+
+// AddNode adds a node to the graph
+ func (g *Graph) AddNode(id int, data interface{}) {
+    g.mutex.Lock()
+    defer g.mutex.Unlock()
+    g.nodes[id] = Node{ID: id, Data: data}
+}
+
+// AddEdge adds an edge to the graph
+ func (g *Graph) AddEdge(from, to, weight int) {
+    g.mutex.Lock()
+    defer g.mutex.Unlock()
+    g.edges[from] = append(g.edges[from], Edge{From: from, To: to, Weight: weight})
+}
+
+// GetNodes returns all nodes in the graph
+ func (g *Graph) GetNodes() map[int]Node {
+    g.mutex.RLock()
+    defer g.mutex.RUnlock()
+    return g.nodes
+}
+
+// GetEdges returns all edges in the graph
+ func (g *Graph) GetEdges() map[int][]Edge {
+    g.mutex.RLock()
+    defer g.mutex.RUnlock()
+    return g.edges
 }
