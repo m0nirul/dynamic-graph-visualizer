@@ -1,61 +1,37 @@
 package graph
 
 import (
-    "sync"
+    "image/color"
+    "github.com/fogleman/primitive"
 )
+
+// Graph represents a graph with nodes and edges
+ type Graph struct {
+    Nodes []Node
+    Edges []Edge
+ }
 
 // Node represents a node in the graph
  type Node struct {
-    ID   int
-    Data interface{}
-}
+    ID    int
+    X, Y float64
+    Color color.Color
+ }
 
 // Edge represents an edge in the graph
  type Edge struct {
-    From int
-    To   int
-    Weight int
-}
+    From, To int
+    Color color.Color
+ }
 
-// Graph represents the graph structure
- type Graph struct {
-    nodes  map[int]Node
-    edges  map[int][]Edge
-    mutex  sync.RWMutex
-}
-
-// NewGraph creates a new graph
- func NewGraph() *Graph {
-    return &Graph{
-        nodes: make(map[int]Node),
-        edges: make(map[int][]Edge),
+// Render draws the graph
+ func (g *Graph) Render() {
+    for _, node := range g.Nodes {
+        primitive.FilledCircle(500, 500, float64(node.X), float64(node.Y), 10, node.Color)
     }
-}
-
-// AddNode adds a node to the graph
- func (g *Graph) AddNode(id int, data interface{}) {
-    g.mutex.Lock()
-    defer g.mutex.Unlock()
-    g.nodes[id] = Node{ID: id, Data: data}
-}
-
-// AddEdge adds an edge to the graph
- func (g *Graph) AddEdge(from, to, weight int) {
-    g.mutex.Lock()
-    defer g.mutex.Unlock()
-    g.edges[from] = append(g.edges[from], Edge{From: from, To: to, Weight: weight})
-}
-
-// GetNodes returns all nodes in the graph
- func (g *Graph) GetNodes() map[int]Node {
-    g.mutex.RLock()
-    defer g.mutex.RUnlock()
-    return g.nodes
-}
-
-// GetEdges returns all edges in the graph
- func (g *Graph) GetEdges() map[int][]Edge {
-    g.mutex.RLock()
-    defer g.mutex.RUnlock()
-    return g.edges
-}
+    for _, edge := range g.Edges {
+        from := g.Nodes[edge.From]
+        to := g.Nodes[edge.To]
+        primitive.Line(500, 500, from.X, from.Y, to.X, to.Y, edge.Color)
+    }
+ }
